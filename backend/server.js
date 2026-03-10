@@ -1,37 +1,20 @@
 import express from "express"
-import fetch from "node-fetch"
+import cors from "cors"
+import resumeRoute from "./routes/resume.js"
 
 const app = express()
 
+app.use(cors())
 app.use(express.json())
 
-app.post("/generate-resume", async (req,res)=>{
+app.use("/resume", resumeRoute)
 
-const description = req.body.description
-
-const search = await fetch("http://localhost:8000/search",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({query:description})
+app.get("/", (req,res)=>{
+    res.send("AI Resume Builder Backend Running")
 })
 
-const data = await search.json()
+const PORT = 5000
 
-const examples = data.results.join("\n")
-
-const prompt = `
-You are a professional resume writer.
-
-User description:
-${description}
-
-Example resumes:
-${examples}
-
-Generate a professional ATS friendly resume.
-`
-
-res.json({prompt})
+app.listen(PORT, ()=>{
+    console.log(`Server running on port ${PORT}`)
 })
-
-app.listen(3000)
